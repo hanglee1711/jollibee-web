@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jollibee</title>
+<style>
+:root{ --red:#C52227; --orange:orange; --text:#333333; }
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;}
+body{background:#fff;color:var(--text);}
+.hidden{display:none !important;}
+button{cursor:pointer;font-family:inherit;}
+input{font-family:inherit;}
+
+/* ---------- Auth screens (register1.ui / login2.ui) ---------- */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#eee;padding:20px;}
+.auth-card{width:804px;max-width:100%;min-height:420px;background:var(--red);border-radius:15px;display:flex;padding:40px;position:relative;}
+.auth-form{width:260px;}
+.auth-form .form-title{color:var(--orange);font-size:16px;font-weight:bold;margin-bottom:18px;}
+.auth-form label{display:block;color:#fff;font-size:12px;margin:10px 0 4px;}
+.auth-form input[type=text],.auth-form input[type=password]{width:100%;padding:8px 16px;border:1px solid #dddddd;border-radius:8px;color:var(--text);font-size:12px;font-weight:bold;background:var(--red);}
+.auth-form input:focus{outline:none;border-color:#fff;}
+.check-row{display:flex;align-items:center;gap:6px;margin:14px 0;color:var(--orange);font-size:12px;}
+.btn-main{width:100%;padding:8px 16px;border:1px solid #dddddd;border-radius:8px;background:var(--red);color:var(--text);font-size:12px;font-weight:bold;text-align:left;}
+.btn-main:hover{background:var(--orange);}
+.link-btn{background:none;border:none;color:var(--orange);font-size:12px;margin-top:10px;padding:0;text-decoration:none;}
+.link-btn:hover{text-decoration:underline;}
+.auth-logo{flex:1;display:flex;align-items:center;justify-content:center;}
+.auth-logo img{width:220px;max-width:100%;}
+.form-error{min-height:16px;color:#fff;background:rgba(0,0,0,.25);font-size:11px;font-weight:bold;padding:4px 8px;border-radius:6px;margin:4px 0;}
+
+/* ---------- App shell (tiki tiki.ui) ---------- */
+.app-shell{display:flex;min-height:100vh;}
+.sidebar{width:150px;flex:none;background:var(--red);display:flex;flex-direction:column;align-items:center;padding:20px 10px;}
+.sidebar .logo{width:100px;margin-bottom:20px;}
+.nav-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;margin-bottom:12px;border:1px solid #ddd;border-radius:8px;background:transparent;color:var(--text);font-size:11px;font-weight:bold;}
+.nav-btn img{width:28px;height:28px;object-fit:contain;}
+.nav-btn:hover{background:var(--orange);}
+.nav-btn.active{background:#fff;}
+.sidebar-spacer{flex:1;}
+.sidebar-deco1{width:90px;margin-bottom:10px;}
+.sidebar-deco2{width:120px;}
+
+.main{flex:1;background:#fff;overflow-y:auto;}
+.banner{width:100%;display:block;max-height:220px;object-fit:cover;}
+.content-pad{padding:24px 24px 24px;position:relative;}
+.page-heading{font-size:18px;font-weight:bold;color:var(--red);margin:0 0 16px;}
+
+.layout-row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;}
+.product-grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px;}
+.product-card{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.product-thumb{width:100%;aspect-ratio:1;border:2px dashed #e5c7c8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#e5c7c8;background:#fff9f9;}
+.product-name{font-size:12px;font-weight:bold;color:var(--text);text-align:center;}
+.btn-order{padding:8px 16px;border:1px solid #ddd;border-radius:8px;background:#fff;color:var(--red);font-size:12px;font-weight:normal;}
+.btn-order:hover{background:var(--orange);color:#fff;}
+
+.cart-panel{width:181px;flex:none;border:1px solid var(--red);border-radius:15px;overflow:hidden;}
+.cart-header{background:var(--red);height:41px;}
+.cart-body{padding:10px;min-height:240px;}
+.cart-line{display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;}
+.cart-empty{font-size:11px;color:#999;text-align:center;margin-top:20px;}
+.cart-total{font-size:11px;font-weight:bold;color:#000;padding:0 10px;}
+.btn-checkout{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 20px);margin:8px 10px 10px;padding:8px 16px;border:1px solid #dddddd;border-radius:8px;background:var(--red);color:var(--text);font-size:11px;font-weight:bold;}
+.btn-checkout:hover{background:var(--orange);}
+.btn-checkout img{width:20px;height:20px;}
+
+.simple-view{border:2px solid #f0d8d8;border-radius:12px;padding:24px;line-height:1.8;color:var(--text);}
+
+@media (max-width:760px){
+  .sidebar{width:110px;padding:14px 6px;}
+  .cart-panel{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH: register1.ui ================= -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card" id="registerCard">
+    <div class="auth-form">
+      <div class="form-title">Create Account</div>
+      <div class="form-error" id="registerError"></div>
+      <label>Username</label>
+      <input id="rg_username" type="text">
+      <label>Password</label>
+      <input id="rg_password" type="password">
+      <label>Email</label>
+      <input id="rg_email" type="text">
+      <div class="check-row"><input type="checkbox" id="rg_agree"> I have read and agree Jollibee</div>
+      <button class="btn-main" onclick="handleRegister()">&nbsp;&nbsp;Create Account</button>
+      <button class="link-btn" onclick="showCard('login')">Already have an account?</button>
+    </div>
+    <div class="auth-logo"><img src="assets/logo.png" alt="Jollibee"></div>
+  </div>
+
+  <!-- ================= AUTH: login2.ui ================= -->
+  <div class="auth-card hidden" id="loginCard">
+    <div class="auth-form">
+      <div class="form-title" style="font-size:18px;">Welcome Back</div>
+      <div class="form-error" id="loginError"></div>
+      <label>Email</label>
+      <input id="li_email" type="text">
+      <label>Password</label>
+      <input id="li_password" type="password">
+      <div class="check-row"><input type="checkbox" id="li_keep"> Keep me logged in</div>
+      <button class="btn-main" onclick="handleLogin()">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Login</button>
+      <button class="link-btn" onclick="showCard('register')">Don't have an account?</button>
+    </div>
+    <div class="auth-logo"><img src="assets/logo.png" alt="Jollibee"></div>
+  </div>
+</div>
+
+<!-- ================= APP: tiki tiki.ui ================= -->
+<div id="appScreen" class="app-shell hidden">
+  <div class="sidebar">
+    <img class="logo" src="assets/logo.png" alt="Jollibee">
+    <button class="nav-btn active" id="navHome" onclick="setView('home')"><img src="assets/icon-home.png">Trang chủ</button>
+    <button class="nav-btn" id="navMenu" onclick="setView('menu')"><img src="assets/icon-menu.png">Thực đơn</button>
+    <button class="nav-btn" id="navCart" onclick="setView('cart')"><img src="assets/icon-cart.png">Giỏ hàng</button>
+    <button class="nav-btn" id="navOrders" onclick="setView('orders')"><img src="assets/icon-orders.png">Đơn hàng</button>
+    <button class="nav-btn" id="navSettings" onclick="setView('settings')"><img src="assets/icon-settings.png">Cài đặt</button>
+    <div class="sidebar-spacer"></div>
+    <img class="sidebar-deco1" src="assets/sidebar-deco-1.png" alt="">
+    <img class="sidebar-deco2" src="assets/sidebar-deco-2.png" alt="">
+  </div>
+
+  <div class="main">
+    <img class="banner" src="assets/banner.png" alt="Jollibee Chickenjoy">
+
+    <!-- HOME / MENU VIEW -->
+    <div id="viewHome" class="content-pad">
+      <h2 class="page-heading">Thực đơn</h2>
+      <div class="layout-row">
+        <div class="product-grid" id="productGrid"></div>
+        <div class="cart-panel">
+          <div class="cart-header"></div>
+          <div class="cart-total" id="miniTotal">Tổng tiền : 0đ</div>
+          <button class="btn-checkout" onclick="setView('cart')"><img src="assets/bag-icon.webp">&nbsp;&nbsp;&nbsp;Đặt hàng</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CART VIEW -->
+    <div id="viewCart" class="content-pad hidden">
+      <h2 class="page-heading">Giỏ hàng</h2>
+      <div class="simple-view" id="cartList"></div>
+    </div>
+
+    <!-- ORDERS VIEW -->
+    <div id="viewOrders" class="content-pad hidden">
+      <h2 class="page-heading">Đơn hàng</h2>
+      <div class="simple-view" id="ordersList"></div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div id="viewSettings" class="content-pad hidden">
+      <h2 class="page-heading">Cài đặt</h2>
+      <div class="simple-view">
+        <p>Đăng nhập: <strong id="settingsUser"></strong></p>
+        <button class="btn-order" onclick="handleLogout()">Đăng xuất</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN = {email:'admin@example.com', password:'admin', fullname:'Admin'};
+const PRODUCTS = [
+  {id:1, name:'Món 1', price:29000},
+  {id:2, name:'Món 2', price:35000},
+  {id:3, name:'Món 3', price:39000},
+  {id:4, name:'Món 4', price:45000},
+  {id:5, name:'Món 5', price:25000},
+  {id:6, name:'Món 6', price:32000},
+  {id:7, name:'Món 7', price:49000},
+];
+
+function loadUsers(){ return JSON.parse(localStorage.getItem('jollibee_users')||'{}'); }
+function saveUsers(u){ localStorage.setItem('jollibee_users', JSON.stringify(u)); }
+function cartKey(email){ return 'jollibee_cart_'+email; }
+function ordersKey(email){ return 'jollibee_orders_'+email; }
+function loadCart(email){ return JSON.parse(localStorage.getItem(cartKey(email))||'[]'); }
+function saveCart(email,c){ localStorage.setItem(cartKey(email), JSON.stringify(c)); }
+function loadOrders(email){ return JSON.parse(localStorage.getItem(ordersKey(email))||'[]'); }
+function saveOrders(email,o){ localStorage.setItem(ordersKey(email), JSON.stringify(o)); }
+function formatVnd(n){ return n.toLocaleString('vi-VN')+'đ'; }
+
+let session = null;
+
+function showCard(name){
+  document.getElementById('registerCard').classList.toggle('hidden', name!=='register');
+  document.getElementById('loginCard').classList.toggle('hidden', name!=='login');
+  document.getElementById('registerError').textContent='';
+  document.getElementById('loginError').textContent='';
+}
+
+function handleRegister(){
+  const fullname = document.getElementById('rg_username').value.trim();
+  const email = document.getElementById('rg_email').value.trim();
+  const password = document.getElementById('rg_password').value;
+  const agree = document.getElementById('rg_agree').checked;
+  const err = document.getElementById('registerError');
+  if(fullname==="" || email==="" || password===""){ err.textContent='Vui lòng điền đầy đủ thông tin'; return; }
+  if(!agree){ err.textContent='Bạn cần đồng ý với chính sách bảo mật để đăng ký'; return; }
+  const users = loadUsers();
+  if(users[email]){ err.textContent='Email này đã được đăng ký'; return; }
+  users[email] = {fullname, password};
+  saveUsers(users);
+  err.textContent='';
+  alert('Đăng ký tài khoản thành công! Vui lòng đăng nhập lại');
+  showCard('login');
+}
+
+function handleLogin(){
+  const email = document.getElementById('li_email').value.trim();
+  const password = document.getElementById('li_password').value;
+  const err = document.getElementById('loginError');
+  if(email===ADMIN.email && password===ADMIN.password){ openHome(ADMIN.fullname, ADMIN.email); return; }
+  const users = loadUsers();
+  if(users[email] && users[email].password===password){ openHome(users[email].fullname, email); return; }
+  err.textContent='Vui lòng kiểm tra và đăng nhập lại thông tin đăng nhập';
+}
+
+function openHome(fullname, email){
+  session = {email, fullname};
+  localStorage.setItem('jollibee_session', JSON.stringify(session));
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('settingsUser').textContent = fullname;
+  renderProducts();
+  setView('home');
+}
+
+function handleLogout(){
+  session = null;
+  localStorage.removeItem('jollibee_session');
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  document.getElementById('li_email').value='';
+  document.getElementById('li_password').value='';
+  showCard('login');
+}
+
+function setView(view){
+  const map = {home:'Home', menu:'Home', cart:'Cart', orders:'Orders', settings:'Settings'};
+  const target = map[view];
+  ['Home','Cart','Orders','Settings'].forEach(v=>{
+    document.getElementById('view'+v).classList.toggle('hidden', v!==target);
+  });
+  const navMap = {home:'navHome', menu:'navMenu', cart:'navCart', orders:'navOrders', settings:'navSettings'};
+  Object.values(navMap).forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(navMap[view]).classList.add('active');
+  if(view==='cart') renderCart();
+  if(view==='orders') renderOrders();
+  if(view==='home'||view==='menu') updateMiniTotal();
+}
+
+function renderProducts(){
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = PRODUCTS.map(p => `
+    <div class="product-card">
+      <div class="product-thumb">🍗</div>
+      <div class="product-name">${p.name} · ${formatVnd(p.price)}</div>
+      <button class="btn-order" onclick="addToCart(${p.id})">Đặt hàng</button>
+    </div>`).join('');
+}
+
+function addToCart(id){
+  const product = PRODUCTS.find(p=>p.id===id);
+  const cart = loadCart(session.email);
+  const line = cart.find(l=>l.id===id);
+  if(line) line.qty += 1;
+  else cart.push({id:product.id, name:product.name, price:product.price, qty:1});
+  saveCart(session.email, cart);
+  updateMiniTotal();
+}
+
+function cartTotal(cart){ return cart.reduce((s,l)=>s+l.price*l.qty,0); }
+
+function updateMiniTotal(){
+  const cart = loadCart(session.email);
+  document.getElementById('miniTotal').textContent = 'Tổng tiền : ' + formatVnd(cartTotal(cart));
+}
+
+function renderCart(){
+  const cart = loadCart(session.email);
+  const el = document.getElementById('cartList');
+  if(cart.length===0){ el.innerHTML = '<div class="cart-empty">Giỏ hàng trống</div>'; return; }
+  el.innerHTML = cart.map(l => `
+    <div class="cart-line" style="font-size:14px;margin-bottom:12px;">
+      <span>${escapeHtml(l.name)} x${l.qty}</span>
+      <span>${formatVnd(l.price*l.qty)}</span>
+    </div>`).join('') +
+    `<hr><div class="cart-line" style="font-size:16px;font-weight:bold;"><span>Tổng tiền</span><span>${formatVnd(cartTotal(cart))}</span></div>
+     <button class="btn-order" style="margin-top:14px;" onclick="checkout()">Đặt hàng</button>`;
+}
+
+function checkout(){
+  const cart = loadCart(session.email);
+  if(cart.length===0) return;
+  const orders = loadOrders(session.email);
+  orders.push({items:cart, total:cartTotal(cart), at:Date.now()});
+  saveOrders(session.email, orders);
+  saveCart(session.email, []);
+  setView('orders');
+}
+
+function renderOrders(){
+  const orders = loadOrders(session.email);
+  const el = document.getElementById('ordersList');
+  if(orders.length===0){ el.innerHTML = '<div class="cart-empty">Chưa có đơn hàng nào</div>'; return; }
+  el.innerHTML = orders.slice().reverse().map(o => `
+    <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #f0d8d8;">
+      <div style="font-size:12px;color:#999;">${new Date(o.at).toLocaleString('vi-VN')}</div>
+      ${o.items.map(l=>`<div class="cart-line"><span>${escapeHtml(l.name)} x${l.qty}</span><span>${formatVnd(l.price*l.qty)}</span></div>`).join('')}
+      <div class="cart-line" style="font-weight:bold;"><span>Tổng</span><span>${formatVnd(o.total)}</span></div>
+    </div>`).join('');
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+(function init(){
+  const saved = localStorage.getItem('jollibee_session');
+  if(saved){
+    const s = JSON.parse(saved);
+    openHome(s.fullname, s.email);
+  } else {
+    showCard('register');
+  }
+})();
+</script>
+</body>
+</html>
