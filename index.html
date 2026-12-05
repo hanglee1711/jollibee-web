@@ -14,10 +14,11 @@ button{cursor:pointer;font-family:inherit;}
 input{font-family:inherit;}
 
 /* ---------- Auth screens (register1.ui / login2.ui) ---------- */
-.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#eee;padding:20px;}
-.auth-card{width:804px;max-width:100%;min-height:420px;background:var(--red);border-radius:15px;display:flex;padding:40px;position:relative;}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--red);padding:20px;}
+.auth-card{width:804px;max-width:100%;min-height:420px;background:var(--red);border-radius:0;display:flex;padding:40px;position:relative;}
 .auth-form{width:260px;}
 .auth-form .form-title{color:var(--orange);font-size:16px;font-weight:bold;margin-bottom:18px;}
+.auth-form .form-title.dark{color:var(--text);}
 .auth-form label{display:block;color:#fff;font-size:12px;margin:10px 0 4px;}
 .auth-form input[type=text],.auth-form input[type=password]{width:100%;padding:8px 16px;border:1px solid #dddddd;border-radius:8px;color:var(--text);font-size:12px;font-weight:bold;background:var(--red);}
 .auth-form input:focus{outline:none;border-color:#fff;}
@@ -97,7 +98,7 @@ input{font-family:inherit;}
   <!-- ================= AUTH: login2.ui ================= -->
   <div class="auth-card hidden" id="loginCard">
     <div class="auth-form">
-      <div class="form-title" style="font-size:18px;">Welcome Back</div>
+      <div class="form-title dark" style="font-size:18px;">Welcome Back</div>
       <div class="form-error" id="loginError"></div>
       <label>Email</label>
       <input id="li_email" type="text">
